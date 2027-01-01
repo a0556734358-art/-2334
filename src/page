@@ -1,0 +1,308 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orchestra • סטודיו לניגונים</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1018;color:#f6f5ed;font:16px Arial,sans-serif;--gold:#ffc478;--mint:#7ee2c4}main{max-width:760px;margin:auto;padding:18px 14px 60px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:22px}b{font-size:14px;letter-spacing:2px}b em{color:var(--gold)}small,p{color:#aeb7c7;line-height:1.5}h1{font-size:clamp(24px,5vw,34px);margin:0}p{margin:6px 0 15px;font-size:14px}section{background:#171e2a;border:1px solid #2a3343;border-radius:19px;padding:16px;margin:14px 0}button,select,label.btn{border:1px solid #354052;border-radius:12px;background:#252e3e;color:inherit;padding:12px 9px;font:bold 15px Arial;cursor:pointer;text-align:center}button:active{opacity:.7}button:disabled{opacity:.45}button.main{background:var(--gold);border-color:transparent;color:#25180b}button.green{background:var(--mint);color:#0c221f}button.live{background:#fb7977}.equal>*{flex:1}canvas{width:100%;height:138px;display:block;margin:10px 0;border-radius:12px;background:#101520}#status{color:var(--mint);font-size:14px;margin:12px 0 4px;line-height:1.45}#clock{font:14px monospace}h3{font-size:17px;margin:0 0 12px}input[type=range]{accent-color:var(--gold);width:100%;min-width:45px;direction:ltr}#mix .row{margin:9px 0;display:grid;grid-template-columns:74px 1fr 33px;font-size:14px}#chords,#notes{overflow:auto;display:flex;gap:5px;direction:ltr;padding-bottom:5px}#chords button{color:var(--gold);min-width:52px}#notes button{font:14px monospace}#notes .on,#chords .on{background:#71532f;border-color:var(--gold)}#editor{margin:8px 0}summary{cursor:pointer;padding:10px 0}#styles{margin-bottom:16px}#styles .on{border-color:var(--mint);color:var(--mint);background:#163634}#save{width:100%}#tempo{min-width:74px}#tone{color:var(--gold)}[hidden]{display:none!important}#cover{background:linear-gradient(145deg,#202a3b,#141924)}@media(max-width:390px){section{padding:11px}main{padding:12px 8px}button,label.btn{font-size:14px;padding:11px 6px}.row{gap:5px}canvas{height:105px}}
+</style>
+<main><header dir=ltr><b>▥ ORCHESTRA <em>PRO</em></b><small style="color:var(--mint)">אופליין ●</small></header>
+<h1>מזמזום לתזמורת</h1><p>זמזם ניגון בקצב אחיד, צליל אחד בכל פעם. עד 30 שניות.</p>
+<div class="row equal"><button id="rec" class="main">● הקלטה</button><label class="btn" for="file">טען שמע</label><button id="demo">דוגמה</button></div><input hidden id="file" type="file" accept="audio/*">
+<div id="status" role=status></div>
+<section id="cover"><div class="row"><strong id="title">ניגון לדוגמה</strong><span dir=ltr id="clock">0:00</span></div>
+<canvas id="roll"></canvas><div id="chords"></div>
+<div class="row equal" style="margin-top:10px"><button class="green" id="play">▶ נגן עיבוד</button><button id="orig" disabled>שמע מקור</button></div>
+<details><summary>תיקון תווים ואקורדים</summary><small>בחר תו לשינוי גובהו, או לחץ על אקורד להחלפה.</small><div id="notes"></div>
+<div class="row equal" id="editor"><button id="down">− חצי טון</button><button id="up">+ חצי טון</button><button id="undo">ביטול</button></div>
+<div class=row><label for="harm">אקורד לתיבה</label><select id="harm" dir=ltr></select><button id="auto">אוטומטי</button></div></details></section>
+<section><h3>סגנון העיבוד</h3><div id="styles" class="row equal"><button class="on">פריילאך</button><button>בלדה</button><button>גרוב</button></div>
+<div class=row><strong id="tempo" dir=ltr></strong><input type=range id="bpm" min=55 max=185><button id="tap">פעמה</button></div>
+<div class=row style="margin-top:12px"><span id="tone"></span><small>טרנספוזיציה</small><select id="trans" dir=ltr></select></div>
+<details><summary>התאמת קצב הזיהוי</summary><small>אם הזיהוי פספס את הפעמה, קבע את קצב הזמזום המקורי ונתח שוב. פעולה זו מחליפה תיקונים ידניים.</small><div class=row><input type=number id="manual" style="width:65px;padding:8px" min=55 max=185 value=110><button id="remap">נתח מחדש</button></div></details></section>
+<section><h3>מיקסר</h3><label><input type="checkbox" id="back"> פלייבק בלי קלרינט</label><br><label><input type="checkbox" id="human" checked> נגינה חופשית עם שינויי תזמון ועוצמה עדינים</label><div id="mix"></div><button id="save" class="main">↓ שמור עיבוד WAV</button><div class="row equal" style="margin-top:10px"><button id="midi">↓ ייצוא MIDI</button><button id="keep">שמור פרויקט</button></div><p>שמירה במכשיר של התווים, האקורדים והמיקס בלבד. ההקלטה המקורית זמנית.</p><div class="row"><select id="projects" style="min-width:0;flex:1"></select><button id="open">פתח</button></div></section>
+<small>הניתוח והעיבוד מתבצעים במכשיר. ההקלטה זמנית, כדאי לשמור את העיבוד לפני היציאה. לזיהוי טוב יותר השתמש בהקלטה נקייה ללא ליווי. משקל 4/4.</small>
+<details><summary>אודות וקרדיטים</summary><small>Orchestra Pro 1.1 · זיהוי גובה צליל ועיבוד לפי כללים מוזיקליים. כלי נגינה מתוך TimGM6mb. © Tim Brechbill, David Bolton · GPL v2</small><pre style="white-space:pre-wrap;direction:ltr;font-size:11px">__LICENSE__</pre></details></main>
+<script>
+const $=id=>document.getElementById(id),msg=t=>$('status').textContent=t,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),pc=x=>(x%12+12)%12,names='C C# D D# E F F# G G# A A# B'.split(' '),nn=n=>names[pc(n)]+(Math.floor(n/12)-1),ch=n=>names[n%12]+(n>=12?'m':''),tri=n=>[n%12,(n%12+(n>=12?3:4))%12,(n%12+7)%12],shift=(n,s)=>pc(n+s)+(n>=12?12:0)
+let notes=[],style=0,bpm=124,key,bars,chosen=0,bar=0,over={},history=[],raw,ctx,source,starting=0,cache,version=0,recording=false,clockTimer,stream,media,bank,analyzed,vol=[78,62,70,50,65],playing=false,offset=0
+function detect(x,sr){
+ const r=8000,y=new Float32Array(Math.floor(x.length*r/sr))
+ for(let i=0;i<y.length;i++){let a=Math.floor(i*sr/r),b=Math.floor((i+1)*sr/r);for(let j=a;j<b;j++)y[i]+=x[j]/(b-a)}
+ let frames=[],peak=0
+ for(let i=0;i+480<y.length;i+=160){
+ let en=0;for(let j=0;j<320;j++)en+=y[i+j]**2
+ peak=Math.max(en,peak);frames.push({i,en,p:0})}
+ for(let f of frames){
+ if(f.en<Math.max(.00005,peak*.006))continue
+ let d=new Float32Array(123),sum=0
+ for(let t=1;t<=122;t++){let v=0;for(let j=f.i;j<f.i+320;j++)v+=(y[j]-y[j+t])**2
+ sum+=v;d[t]=v*t/(sum||1)}
+ for(let t=9;t<=120;t++)if(d[t]<.21&&d[t]<=d[t-1]&&d[t]<d[t+1]){
+ let h=t+.5*(d[t-1]-d[t+1])/(d[t-1]+d[t+1]-2*d[t]||1)
+ f.p=69+12*Math.log2(r/h/440);break}}
+ let spans=[]
+ for(let i=2;i<frames.length-2;i++){
+ let a=frames.slice(i-2,i+3).map(f=>f.p).sort((x,y)=>x-y)[2],last=spans[spans.length-1]
+ if(!a)continue
+ if(last&&i-last.e<=2&&Math.abs(a-last.p)<.79){last.p+=(a-last.p)/++last.c;last.e=i+1}
+ else spans.push({p:a,s:i,e:i+1,c:1})}
+ spans=spans.filter(o=>o.c>=5)
+ if(!spans.length)throw Error('לא זוהתה מנגינה. נסה לזמזם קרוב יותר למיקרופון בחדר שקט.')
+ let sorted=spans.map(o=>o.p).sort((a,b)=>a-b),add=12*Math.round((65-sorted[sorted.length>>1])/12)
+ return spans.map(o=>({n:clamp(Math.round(o.p)+add,45,85),t:(o.s-spans[0].s)*.02,d:(o.e-o.s)*.02}))
+}
+function mapTime(spans,manual){
+ let best=1e9
+ for(let b=55;b<=185;b++){
+ let cost=Infinity
+ for(let phase of [-.12,-.08,-.04,0,.04,.08,.12]){
+ let v=spans.reduce((s,o,i)=>{let u=o.t*b/30+(i?phase:0);return s+(u-Math.round(u))**2+.024*(Math.round(u)%2)},0)/spans.length+.022*Math.abs(Math.log(b/110))+.008*phase*phase
+ cost=Math.min(v,cost)}
+ if(cost<best){bpm=b;best=cost}}
+ if(manual)bpm=manual
+ notes=[]
+ for(let o of spans){let t=Math.round(o.t*bpm/30),d=Math.max(1,Math.round(o.d*bpm/30)),l=notes[notes.length-1]
+ if(l&&t===l.t){if(o.d>l.len)notes.pop();else continue}
+ if(notes.length)notes[notes.length-1].d=Math.min(notes[notes.length-1].d,t-notes[notes.length-1].t)
+ notes.push({n:o.n,t,d,len:o.d})}
+ $('manual').value=bpm;resetSong()
+}
+function harmony(){
+ bars=Math.ceil(Math.max(...notes.map(o=>o.t+o.d))/8)
+ let best=-Infinity
+ for(let k=0;k<24;k++){
+ let scale=k>=12?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],score=notes.reduce((v,o)=>v+o.d*(scale.includes(pc(o.n-k))?1:-1)+(pc(o.n-k)===0?.6:0),0)+(pc(notes[notes.length-1].n-k)===0?3:0)
+ if(score>best){best=score;key=k}}
+ let cand=(key>=12?[[0,1],[3,0],[5,1],[7,0],[8,0],[10,0]]:[[0,0],[2,1],[4,1],[5,0],[7,0],[9,1]]).map(([r,m])=>pc(key+r)+12*m)
+ return Array.from({length:bars},(_,i)=>{
+ if(over[i]!=null)return over[i]
+ let vals=cand.map(c=>notes.reduce((s,o)=>{let len=Math.max(0,Math.min(i*8+8,o.t+o.d)-Math.max(i*8,o.t));return s+len*(tri(c).includes(pc(o.n))?1+(o.t%4===0?.45:0):0)},0)+(c===key?(i===bars-1?2:.3):0)+(i===bars-2&&pc(c-key)===7?1.6:0))
+ return cand[vals.indexOf(Math.max(...vals))]})
+}
+let chords=[],rendered,mode
+function audio(){if(!ctx)ctx=new AudioContext();ctx.resume();return ctx}
+async function samples(){
+ if(bank)return bank
+ let s=atob('__BANK__'),u=new Uint8Array(s.length)
+ for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)
+ bank=await ctx.decodeAudioData(u.buffer);return bank
+}
+function arrange(){
+ let e=[],step=30/bpm,tr=+$('trans').value
+ function hit(v,n,t,d,g){e.push({v,n,t:t*step,d:d*step,g})}
+ for(let o of notes)hit(0,o.n+tr,o.t,o.d*.97,.94)
+ let prev=[53,60,65]
+ for(let i=0;i<bars;i++){
+ let c=shift(chords[i],tr),root=31+pc(c-31),fifth=root+(root>38?-5:7),T=i*8,fill=i%4===3||i===bars-1
+ let tones=tri(c).map(a=>52+pc(a-52)).sort((a,b)=>a-b)
+ let variants=[tones,[tones[1],tones[2],tones[0]+12],[tones[2]-12,tones[0],tones[1]]]
+ const dist=a=>a.reduce((s,n,j)=>s+Math.abs(n-prev[j]),0)
+ prev=variants.sort((a,b)=>dist(a)-dist(b))[0]
+ for(let j=0;j<3;j++)for(let t=0;t<8;t+=4)hit(3,prev[j],T+t,4.4,t?.54:.62)
+ let bs=[[[0,root],[2,fifth],[4,root],[6,fifth]],[[0,root],[4,fifth],[6,root+12]],[[0,root],[1.5,root],[3,fifth],[4,root],[6.5,root+12]]][style]
+ for(let [t,n] of bs)hit(2,n,T+t,style===1?(t?1.9:3.7):1.25,t?.87:1)
+ if(style===1){[0,1,2,1,0,2,1,2].forEach((j,t)=>hit(1,prev[j]+(t===4?12:0),T+t,2.8,t%2?.67:.9))}
+ else for(let t of style===0?[1,3,5,7]:[0,1.5,3.5,5,6.5])prev.forEach((n,j)=>hit(1,n,T+t+j*.023,style===0?.72:1.15,.83))
+ function drum(n,t,g){hit(4,n,T+t,n===49?9:2,g)}
+ if(i%4===0)drum(49,0,.55)
+ for(let t of [[0,2,4,6],[0,4.5],[0,1.5,4,5.5]][style])drum(36,t,.97)
+ for(let t of [2,6])drum(38,t,style===1?.46:.77)
+ for(let t=0;t<8;t++)drum(t===7&&!fill?46:42,t,t%2?.48:.33)
+ if(fill){drum(50,6.5,.56);drum(45,7,.72);if(style!==1)drum(38,7.5,.52)}
+ }
+ let last=shift(key,tr)
+ hit(2,31+pc(last-31),8*bars,3,1);hit(4,49,8*bars,7,.5)
+ tri(last).forEach(n=>{hit(1,54+pc(n-54),8*bars,4,.85);hit(3,54+pc(n-54),8*bars,3,.65)})
+ return e.filter(o=>!($('back').checked&&o.v===0)).map((o,i)=>{
+ if($('human').checked){
+ let f=Math.sin((i+1)*19.317+o.n*4.11)
+ o.t=Math.max(0,o.t+f*(o.v===4?.003:.009))
+ o.g*=1+.055*Math.cos(i*7.2)
+ }
+ return o
+ })
+}
+async function render(){
+ if(cache)return cache
+ let v=version,data=await samples(),len=bars*240/bpm+3
+ if(v!==version)throw Error('ההגדרות השתנו. לחץ שוב לנגינה.')
+ let ac=new OfflineAudioContext(2,Math.ceil(len*44100),44100),master=ac.createDynamicsCompressor()
+ master.threshold.value=-15;master.ratio.value=4;master.attack.value=.002;master.release.value=.2;master.connect(ac.destination)
+ let room=ac.createConvolver(),ir=ac.createBuffer(2,52920,44100)
+ for(let ch=0;ch<2;ch++){let a=ir.getChannelData(ch);for(let j=370;j<a.length;j++)a[j]=(Math.random()*2-1)*Math.exp(-6*j/a.length)}
+ room.buffer=ir;room.connect(master)
+ let buses=vol.map((level,i)=>{let p=ac.createStereoPanner(),g=ac.createGain(),send=ac.createGain()
+ p.pan.value=[0,-.33,0,.34,.05][i];g.gain.value=level/100*[.71,.53,.75,.42,.72][i]
+ g.connect(p);p.connect(master);send.gain.value=[.24,.22,.035,.33,.12][i];p.connect(send);send.connect(room);return g})
+ for(let {v:i,n,t,d,g} of arrange()){
+ let a=ac.createBufferSource(),amp=ac.createGain(),base=[55,48,28,48,0][i],ix=i===4?[36,38,42,46,49,45,50].indexOf(n):clamp(Math.round((n-base)/4),0,[7,8,5,8][i]),speed=i===4?1:2**((n-base-4*ix)/12)
+ a.buffer=data;a.playbackRate.value=speed
+ let dur=Math.min(2.99/speed,d+[.065,.19,.05,.28,.1][i]),end=t+dur
+ amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(g,t+(i===4?.0001:.005));amp.gain.setValueAtTime(g,end-Math.min(dur*.48,[.09,.17,.07,.29,.1][i]));amp.gain.linearRampToValueAtTime(0,end)
+ a.connect(amp);amp.connect(buses[i]);a.start(t,3*([0,8,17,23,32][i]+ix));a.stop(end)
+ }
+ let out=await ac.startRendering()
+ if(version!==v)throw Error('ההגדרות השתנו. לחץ שוב לנגינה.')
+ let peak=.04
+ for(let c=0;c<2;c++){let a=out.getChannelData(c);for(let i=0;i<a.length;i++)peak=Math.max(peak,Math.abs(a[i]))}
+ for(let c=0;c<2;c++){let a=out.getChannelData(c);for(let i=0;i<a.length;i++)a[i]*=.93/peak}
+ return cache=out
+}
+function wav(b){
+ let n=b.length*4,u=new Uint8Array(n+44),v=new DataView(u.buffer)
+ function str(p,s){for(let i=0;i<s.length;i++)u[p+i]=s.charCodeAt(i)}
+ str(0,'RIFF');v.setUint32(4,n+36,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n,true)
+ for(let c=0;c<2;c++){let x=b.getChannelData(c);for(let j=0;j<x.length;j++)v.setInt16(44+4*j+c*2,x[j]*32767,true)}
+ return u
+}
+function draw(time=-1){
+ let cv=$('roll'),w=cv.width=cv.clientWidth*2,h=cv.height=cv.clientHeight*2,c=cv.getContext('2d'),lo=Math.min(...notes.map(o=>o.n))-1,hi=Math.max(...notes.map(o=>o.n))+1,s=w/(bars*8),dy=h/(hi-lo+1)
+ for(let i=0;i<8*bars;i+=2){c.fillStyle=i%8?'#1d2533':'#354055';c.fillRect(i*s,0,2,h)}
+ for(let [i,o] of notes.entries()){c.fillStyle=i===chosen?'#fff1d4':o.t<=time&&time<o.t+o.d?'#7ee2c4':'#ffba68';c.fillRect(o.t*s,(hi-o.n)*dy,Math.max(2,o.d*s-3),Math.min(18,dy*.88))}
+ if(time>0){c.fillStyle='#7ee2c4';c.fillRect(time*s,0,3,h)}
+}
+function stop(){
+ if(playing)msg("הנגינה הסתיימה. אפשר לערוך או לשמור את העיבוד.")
+ starting++;if(source){source.onended=null;source.stop();source=null}
+ playing=false;$('play').textContent='▶ נגן עיבוד';$('orig').textContent='שמע מקור';draw();$('clock').textContent='0:00'
+}
+function update(){
+ stop();cache=null;version++;chords=harmony()
+ $('bpm').value=bpm;$('tempo').textContent=bpm+' BPM';$('tone').textContent=ch(shift(key,+$('trans').value))
+ $('notes').innerHTML=notes.map((o,i)=>'<button class="'+(chosen===i?'on':'')+'">'+nn(o.n+Number($('trans').value))+'</button>').join('')
+ $('chords').innerHTML=chords.map((n,i)=>'<button class="'+(i===bar?'on':'')+'">'+ch(shift(n,+$('trans').value))+'</button>').join('')
+ $('harm').value=shift(chords[bar],+$('trans').value);draw()
+}
+function resetSong(){chosen=bar=0;history=[];over={};$('trans').value=0;$('orig').disabled=!raw;update()}
+function demo(){
+ raw=analyzed=null;bpm=124;notes=[];let t=0
+ for(let phrase of [[69,71,72,76,74,72,71,69],[65,69,72,74,72,69],[67,69,71,74,76,74,71,67],[64,68,71,74,72,71],[69,72,76,81,80,76,74,72],[74,77,76,74,72,69],[71,74,76,74,72,71,68,64],[69,76,72,69]]){
+ phrase.forEach((n,j)=>{let d=phrase.length===4?[2,1,1,4][j]:phrase.length===6?[2,1,1,2,1,1][j]:1;notes.push({n,t,d});t+=d})}
+ $('title').textContent='ניגון לדוגמה';resetSong();msg('לחץ על נגן עיבוד כדי לשמוע את התזמורת.')
+}
+function tick(){
+ if(!playing)return
+ let t=ctx.currentTime-offset
+ $('clock').textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');draw(t*bpm/30);requestAnimationFrame(tick)
+}
+function busy(on){for(let id of ['save','play','rec','demo','file'])$(id).disabled=on;$('orig').disabled=on||!raw}
+async function listen(original){
+ if(playing&&mode===original){stop();return}
+ audio();stop();busy(true);let ticket=starting;msg('מכין את הצליל…')
+ try{let b=original?raw:await render();if(ticket!==starting)return
+ source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);source.onended=()=>{if(playing)stop()};offset=ctx.currentTime;source.start();playing=true;mode=original;$(original?'orig':'play').textContent='■ עצור';msg(original?'הקלטה מקורית':'מנגן את העיבוד');tick()
+ }catch(e){msg(e.message)}finally{busy(false)}
+}
+$('play').onclick=()=>listen(false);$('orig').onclick=()=>listen(true);$('demo').onclick=demo
+$('save').onclick=async()=>{
+ audio();stop();busy(true);msg('מכין קובץ סטריאו…')
+ try{let bytes=wav(await render()),name='Orchestra-'+Date.now()+'.wav'
+ if(window.Studio){Studio.begin(false)
+ for(let i=0;i<bytes.length;i+=24576)Studio.part(btoa(String.fromCharCode(...bytes.subarray(i,i+24576))))
+ msg(Studio.finish())}else{let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);msg('הקובץ מוכן להורדה • '+name)}
+ }catch(e){msg(e.message)}finally{busy(false)}
+}
+$('back').onchange=$('human').onchange=update
+function midi(){
+ const be=n=>[n>>>24,n>>>16&255,n>>>8&255,n&255]
+ function delta(n){let a=[n&127];while((n>>>=7)>0)a.unshift(128|(n&127));return a}
+ let bytes=[77,84,104,100,0,0,0,6,0,1,0,6,1,224]
+ function track(d){d.push(0,255,47,0);bytes.push(77,84,114,107,...be(d.length),...d)}
+ track([0,255,81,3,...be(Math.round(60000000/bpm)).slice(1),0,255,88,4,4,2,24,8])
+ const events=arrange()
+ for(let v=0;v<5;v++){
+ let c=v===4?9:v,d=[0,176+c,7,Math.round(vol[v]*1.27)],q=[]
+ if(c!==9)d.push(0,192+c,[71,0,33,48][v])
+ for(let o of events.filter(o=>o.v===v)){
+ let t=Math.round(o.t*bpm*8),end=t+Math.max(1,Math.round(o.d*bpm*8))
+ q.push([t,144+c,o.n,clamp(Math.round(o.g*102),1,127)],[end,128+c,o.n,0])
+ }
+ let last=0
+ for(let [t,...ev] of q.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){d.push(...delta(t-last),...ev);last=t}
+ track(d)
+ }
+ return new Uint8Array(bytes)
+}
+$('midi').onclick=()=>{
+ try{let u=midi()
+ if(window.Studio){Studio.begin(true);for(let i=0;i<u.length;i+=24576)Studio.part(btoa(String.fromCharCode(...u.subarray(i,i+24576))));msg(Studio.finish())}
+ else{let a=document.createElement('a');a.download='Orchestra-'+Date.now()+'.mid';a.href=URL.createObjectURL(new Blob([u],{type:'audio/midi'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ }catch(e){msg(e.message)}
+}
+let library=[]
+function listProjects(){
+ $('projects').innerHTML='';library.forEach((o,i)=>$('projects').add(new Option(o.name,i)))
+ $('open').disabled=!library.length
+}
+try{library=JSON.parse(localStorage.getItem('scores')||'[]')}catch(e){}
+listProjects()
+$('keep').onclick=()=>{
+ try{
+ let item={notes,over,style,bpm,vol,tr:$('trans').value,back:$('back').checked,human:$('human').checked,name:$('title').textContent+' • '+new Date().toLocaleString('he-IL')}
+ let str=JSON.stringify([item,...library]);localStorage.setItem('scores',str);library=JSON.parse(str);listProjects();msg('הפרויקט נשמר במכשיר')
+ }catch(e){msg('האחסון המקומי אינו זמין. אפשר לייצא MIDI.')}
+}
+$('open').onclick=()=>{
+ let o=JSON.parse(JSON.stringify(library[$('projects').value]))
+ raw=analyzed=null;notes=o.notes;resetSong();over=o.over;vol=o.vol
+ $('styles').children[o.style].click();bpm=o.bpm;$('trans').value=o.tr;$('back').checked=o.back;$('human').checked=o.human
+ ;[...$('mix').children].forEach((r,i)=>{r.children[1].value=r.lastChild.textContent=vol[i]})
+ $('title').textContent='פרויקט שמור';update();msg('הפרויקט נפתח לעריכה')
+}
+function analyze(b){
+ let a=detect(b.getChannelData(0).subarray(0,b.sampleRate*30),b.sampleRate)
+ if(b.duration>30){let cut=ctx.createBuffer(1,30*b.sampleRate,b.sampleRate);cut.copyToChannel(b.getChannelData(0).subarray(0,30*b.sampleRate),0);b=cut}
+ raw=b;analyzed=a;mapTime(a);$('title').textContent='הניגון שלי';msg('זוהו '+notes.length+' תווים • הניתוח כולל עד 30 שניות. אפשר לתקן את הקצב למטה.')
+}
+async function loadBlob(f){
+ if(!f)return
+ stop();busy(true);msg('מזהה את המנגינה…')
+ try{if(f.size>12582912)throw Error('בחר הקלטה קצרה עד 12MB')
+ analyze(await audio().decodeAudioData(await f.arrayBuffer()))}catch(e){msg(e.message+' • נסה WAV קצר')}finally{busy(false)}
+}
+$('file').onchange=e=>{loadBlob(e.target.files[0]);e.target.value=''}
+function recUI(on){
+ recording=on;busy(on);$('rec').disabled=false;$('rec').classList.toggle('live',on);$('rec').textContent=on?'■ סיום':'● הקלטה'
+ clearInterval(clockTimer)
+ if(on){let start=Date.now();msg('מקליט…');clockTimer=setInterval(()=>{let t=Math.floor((Date.now()-start)/1000);msg('מקליט • '+t+' / 30');if(t>=30)endRec()},250)}
+}
+function endRec(){if(!recording)return;recUI(false)
+ if(window.Studio){busy(true);Studio.end()}else {media.stop();stream.getTracks().forEach(t=>t.stop())}}
+function received(){
+ let a=[];for(let i=0;;i++){let s=Studio.read(i);if(!s)break;a.push(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))}
+ loadBlob(new Blob(a))
+}
+function failed(){recUI(false);msg('ההקלטה לא הצליחה. בדוק הרשאת מיקרופון או טען קובץ שמע.')}
+$('rec').onclick=async()=>{
+ if(recording)return endRec()
+ stop();audio();busy(true)
+ try{if(window.Studio){Studio.record();return}
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}})
+ let chunks=[];media=new MediaRecorder(stream);media.ondataavailable=e=>chunks.push(e.data);media.onstop=()=>loadBlob(new Blob(chunks));media.start();recUI(true)
+ }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());failed()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();endRec()}})
+for(let i=-6;i<=6;i++)$('trans').add(new Option(i>0?'+'+i:i,i))
+for(let i=0;i<24;i++)$('harm').add(new Option(ch(i),i))
+$('trans').onchange=update
+$('bpm').oninput=e=>{bpm=+e.target.value;update()}
+let taps=[]
+$('tap').onclick=()=>{let t=performance.now();if(t-taps[taps.length-1]>1500)taps=[];taps.push(t);taps=taps.slice(-6);if(taps.length>1){bpm=clamp(Math.round(60000*(taps.length-1)/(t-taps[0])),55,185);update()}}
+$('styles').onclick=e=>{let a=[...$('styles').children],i=a.indexOf(e.target);if(i<0)return;style=i;a.forEach((el,j)=>el.classList.toggle('on',j===style));bpm=[124,76,106][style];update()}
+$('remap').onclick=()=>analyzed?mapTime(analyzed,clamp(Math.round(+$('manual').value||110),55,185)):msg('קודם הקלט או טען זמזום.')
+$('notes').onclick=e=>{let i=[...$('notes').children].indexOf(e.target);if(i>=0){chosen=i;bar=Math.floor(notes[i].t/8);update()}}
+$('chords').onclick=e=>{let i=[...$('chords').children].indexOf(e.target);if(i>=0){bar=i;update();$('notes').parentElement.open=true}}
+function edit(f){history.push(JSON.stringify([notes,over]));f();update()}
+$('undo').onclick=()=>{if(history.length){[notes,over]=JSON.parse(history.pop());update()}}
+$('harm').onchange=e=>edit(()=>over[bar]=shift(+e.target.value,-$('trans').value))
+$('auto').onclick=()=>edit(()=>delete over[bar])
+for(let id of ['up','down'])$(id).onclick=()=>edit(()=>notes[chosen].n=clamp(notes[chosen].n+(id==='up'?1:-1),42,88))
+;['קלרינט','פסנתר','בס','מיתרים','תופים'].forEach((name,i)=>{
+ let r=document.createElement('div');r.className='row';r.innerHTML='<span>'+name+'</span><input type=range aria-label="'+name+'" value="'+vol[i]+'"><output>'+vol[i]+'</output>'
+ r.children[1].oninput=e=>{r.lastChild.textContent=vol[i]=+e.target.value;update()};$('mix').append(r)})
+$('roll').onclick=e=>{
+ let t=e.offsetX/$('roll').clientWidth*bars*8
+ chosen=notes.reduce((a,o,i)=>Math.abs(o.t+o.d/2-t)<Math.abs(notes[a].t+notes[a].d/2-t)?i:a,0)
+ bar=Math.floor(notes[chosen].t/8);$('notes').parentElement.open=true;update()
+ $('notes').children[chosen].scrollIntoView({block:'nearest',inline:'center'})
+}
+window.onresize=()=>draw();demo()
+</script></html>
