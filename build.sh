@@ -6,7 +6,7 @@ jar="$sdk/platforms/android-34/android.jar"
 mkdir -p src/assets out/classes
 (cd src && python3 pack.py)
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$jar:$bt/core-lambda-stubs.jar" -d out/classes src/Main.java
-d8 --min-api 29 --lib "$jar" --output out out/classes/studio/nati/orchestra/*class
+d8 --min-api 29 --lib "$jar" --output out out/classes/studio/nati/orchestra2/*class
 aapt package -f -M src/AndroidManifest.xml -S src/res -A src/assets -I "$jar" -F out/base.apk
 cd out
 aapt add base.apk classes.dex

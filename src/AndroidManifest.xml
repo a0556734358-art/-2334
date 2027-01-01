@@ -1,6 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.nati.orchestra" android:versionCode="2" android:versionName="1.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="studio.nati.orchestra2" android:versionCode="3" android:versionName="2.0">
 <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34"/>
 <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-<application android:label="Orchestra Pro" android:icon="@drawable/logo" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+<application android:label="Orchestra Pro 2" android:icon="@drawable/logo" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
 <activity android:name=".Main" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 </application></manifest>

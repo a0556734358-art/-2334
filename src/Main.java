@@ -1,4 +1,4 @@
-package studio.nati.orchestra;
+package studio.nati.orchestra2;
 import android.app.Activity;
 import android.os.Bundle;
 import android.net.Uri;
@@ -45,7 +45,7 @@ public class Main extends Activity {
  protected void onPause(){active=false;if(mic!=null){releaseMic();temp.delete();js("failed()");}js("stop()");super.onPause();}
  protected void onDestroy(){releaseMic();temp.delete();w.destroy();w=null;super.onDestroy();}
  public class Bridge{
-  ByteArrayOutputStream data; boolean midi;
+  File data; boolean midi;
   @JavascriptInterface public void record(){runOnUiThread(()->{if(checkSelfPermission(perm)!=0)requestPermissions(new String[]{perm},3);else startMic();});}
   @JavascriptInterface public void end(){runOnUiThread(()->{
    try{mic.stop();releaseMic();js("received()");}catch(Exception e){releaseMic();js("failed()");}});}
@@ -55,19 +55,28 @@ public class Main extends Activity {
     f.seek(i*24576L);byte[] a=new byte[24576];int n=f.read(a);
     if(n<=0){temp.delete();return "";}return Base64.encodeToString(a,0,n,Base64.NO_WRAP);
    }catch(Exception e){return "";}}
-  @JavascriptInterface public void begin(boolean mid){midi=mid;data=new ByteArrayOutputStream();}
-  @JavascriptInterface public void part(String s){if(data!=null&&data.size()<16000000&&s.length()<=32768){byte[] a=Base64.decode(s,0);data.write(a,0,a.length);}else data=null;}
+  @JavascriptInterface public void begin(boolean mid){midi=mid;
+   try {data=new File(getCacheDir(),"bounce.tmp");new FileOutputStream(data).close();}
+   catch(IOException e){data=null;}}
+  @JavascriptInterface public void part(String s){
+   if(data==null||data.length()>40000000||s.length()>32768){data=null;return;}
+   try(OutputStream os=new FileOutputStream(data,true)){os.write(Base64.decode(s,0));}
+   catch(Exception e){data.delete();data=null;}
+  }
   @JavascriptInterface public String finish(){
    ContentResolver cr=getContentResolver();Uri u=null;
    try{
-    if(data==null||data.size()<44)throw new IOException();
+    if(data==null||data.length()<44)throw new IOException();
     String name="Orchestra-"+System.currentTimeMillis()+(midi?".mid":".wav");
     ContentValues v=new ContentValues();v.put("_display_name",name);v.put("mime_type",midi?"audio/midi":"audio/wav");v.put("relative_path","Music/Orchestra/");v.put("is_pending",1);
     u=cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,v);
-    try(OutputStream out=cr.openOutputStream(u)){data.writeTo(out);}
+    try(OutputStream out=cr.openOutputStream(u);InputStream in=new FileInputStream(data)){
+     byte[] block=new byte[32768];int n;
+     while((n=in.read(block))>0)out.write(block,0,n);
+    }
     v.clear();v.put("is_pending",0);cr.update(u,v,null,null);
     return "נשמר בתיקיית Music/Orchestra • "+name;
-   }catch(Exception ex){if(u!=null)cr.delete(u,null,null);return "השמירה נכשלה. בדוק מקום פנוי.";}finally{data=null;}
+   }catch(Exception ex){if(u!=null)cr.delete(u,null,null);return "השמירה נכשלה. בדוק מקום פנוי.";}finally{if(data!=null)data.delete();data=null;}
   }
  }
 }
